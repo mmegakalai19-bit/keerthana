@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Math Test — Grade 9–12</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#f5f2eb;
+  --ink:#16120d;
+  --card:#fffdf7;
+  --accent:#d4500a;
+  --accent2:#f0a500;
+  --correct:#1a7a4a;
+  --wrong:#c0392b;
+  --muted:#8a8070;
+  --border:#d9d3c4;
+  --shadow:0 2px 20px rgba(22,18,13,.08);
+  --r:4px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+
+body{
+  font-family:'IBM Plex Sans',sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  min-height:100vh;
+  padding:0;
+  overflow-x:hidden;
+}
+
+/* noise texture overlay */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.035'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:0;
+}
+
+.page-wrap{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:48px 20px 100px;}
+
+/* ── HEADER ── */
+.site-header{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  border-bottom:2px solid var(--ink);
+  padding-bottom:20px;margin-bottom:48px;
+}
+.site-header .logo{
+  font-family:'Syne',sans-serif;font-size:13px;font-weight:800;
+  letter-spacing:3px;text-transform:uppercase;color:var(--accent);
+}
+.site-header .subject-tag{
+  font-family:'IBM Plex Mono',monospace;font-size:11px;
+  background:var(--ink);color:var(--bg);
+  padding:4px 12px;letter-spacing:1px;
+}
+
+/* ── START SCREEN ── */
+#startScreen{animation:slideUp .5s ease both;}
+
+.hero-title{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(42px,8vw,76px);
+  font-weight:800;
+  line-height:.95;
+  letter-spacing:-2px;
+  margin-bottom:10px;
+}
+.hero-title span{color:var(--accent);}
+
+.hero-sub{
+  font-size:17px;color:var(--muted);
+  max-width:460px;line-height:1.6;
+  margin-bottom:40px;
+  font-weight:300;
+}
+
+.meta-strip{
+  display:flex;gap:0;
+  border:1.5px solid var(--border);
+  margin-bottom:36px;
+  overflow:hidden;
+}
+.meta-cell{
+  flex:1;padding:16px 20px;
+  border-right:1.5px solid var(--border);
+}
+.meta-cell:last-child{border-right:none;}
+.meta-cell .mc-label{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:4px;}
+.meta-cell .mc-val{font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:600;}
+
+.name-field{margin-bottom:28px;}
+.name-field label{
+  display:block;font-size:11px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:8px;
+}
+.name-field input{
+  width:100%;
+  border:1.5px solid var(--border);
+  background:var(--card);
+  padding:14px 16px;
+  font-family:'IBM Plex Sans',sans-serif;font-size:15px;
+  color:var(--ink);outline:none;
+  transition:border .2s;
+}
+.name-field input:focus{border-color:var(--ink);}
+.name-field input::placeholder{color:var(--muted);}
+
+.btn-start{
+  display:inline-flex;align-items:center;gap:12px;
+  background:var(--ink);color:var(--bg);
+  border:none;padding:16px 36px;
+  font-family:'Syne',sans-serif;font-size:15px;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;
+  cursor:pointer;
+  transition:background .2s,transform .15s;
+}
+.btn-start:hover{background:var(--accent);transform:translateY(-2px);}
+.btn-start .arrow{font-size:18px;}
+
+/* ── QUIZ SCREEN ── */
+#quizScreen{display:none;}
+
+.quiz-topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:8px;
+}
+.q-label{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px;letter-spacing:1px;color:var(--muted);
+}
+.timer-box{
+  font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;
+  background:var(--ink);color:var(--bg);
+  padding:6px 14px;
+  display:flex;align-items:center;gap:8px;
+}
+.timer-box .blink{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--accent2);
+  animation:blinkanim 1s step-end infinite;
+}
+
+.prog-track{height:3px;background:var(--border);margin-bottom:36px;}
+.prog-fill{height:100%;background:var(--accent);transition:width .4s ease;}
+
+.q-card{
+  background:var(--card);
+  border:1.5px solid var(--border);
+  padding:36px 36px 28px;
+  margin-bottom:20px;
+  position:relative;
+  animation:slideUp .3s ease both;
+  box-shadow:var(--shadow);
+}
+.q-number{
+  font-family:'Syne',sans-serif;font-size:72px;font-weight:800;
+  color:var(--border);position:absolute;top:16px;right:28px;
+  line-height:1;pointer-events:none;
+  transition:color .3s;
+}
+.q-topic{
+  font-family:'IBM Plex Mono',monospace;font-size:10px;
+  letter-spacing:2px;text-transform:uppercase;
+  color:var(--accent);margin-bottom:14px;
+}
+.q-text{
+  font-size:clamp(16px,2.2vw,19px);
+  font-weight:500;line-height:1.6;
+  color:var(--ink);
+  max-width:90%;
+  position:relative;z-index:1;
+}
+
+/* Math formula styling */
+.formula{
+  font-family:'IBM Plex Mono',monospace;
+  background:rgba(212,80,10,.08);
+  border-left:3px solid var(--accent);
+  padding:10px 16px;
+  margin:14px 0 4px;
+  font-size:15px;
+  display:block;
+}
+
+.options-list{display:grid;gap:10px;margin-top:4px;}
+
+.opt{
+  display:flex;align-items:center;gap:16px;
+  background:var(--bg);
+  border:1.5px solid var(--border);
+  padding:14px 18px;
+  cursor:pointer;
+  transition:border .18s,background .18s,transform .12s;
+  text-align:left;width:100%;
+  font-family:'IBM Plex Sans',sans-serif;font-size:15px;
+  color:var(--ink);
+}
+.opt:hover:not(:disabled){
+  border-color:var(--ink);
+  background:var(--card);
+  transform:translateX(4px);
+}
+.opt-letter{
+  font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;
+  min-width:28px;height:28px;
+  border:1.5px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  transition:all .18s;
+}
+.opt.chosen{border-color:var(--ink);background:var(--card);}
+.opt.chosen .opt-letter{background:var(--ink);color:var(--bg);border-color:var(--ink);}
+.opt.correct-ans{border-color:var(--correct);background:rgba(26,122,74,.06);}
+.opt.correct-ans .opt-letter{background:var(--correct);color:#fff;border-color:var(--correct);}
+.opt.wrong-ans{border-color:var(--wrong);background:rgba(192,57,43,.05);}
+.opt.wrong-ans .opt-letter{background:var(--wrong);color:#fff;border-color:var(--wrong);}
+
+.feedback{
+  display:none;
+  font-size:13px;font-weight:500;padding:11px 16px;
+  border-left:3px solid;margin-bottom:6px;
+}
+.feedback.show{display:block;}
+.feedback.ok{border-color:var(--correct);color:var(--correct);background:rgba(26,122,74,.06);}
+.feedback.ko{border-color:var(--wrong);color:var(--wrong);background:rgba(192,57,43,.05);}
+
+.quiz-actions{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-top:16px;
+}
+.btn-ghost{
+  border:1.5px solid var(--border);background:transparent;
+  padding:10px 22px;font-family:'IBM Plex Sans',sans-serif;font-size:13px;
+  color:var(--muted);cursor:pointer;transition:all .18s;
+}
+.btn-ghost:hover{border-color:var(--ink);color:var(--ink);}
+.btn-next{
+  border:none;background:var(--ink);color:var(--bg);
+  padding:12px 28px;font-family:'Syne',sans-serif;font-size:13px;
+  font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  cursor:pointer;transition:background .18s,transform .12s;
+  display:none;
+}
+.btn-next:hover{background:var(--accent);transform:translateY(-1px);}
+
+/* ── RESULTS SCREEN ── */
+#resultsScreen{display:none;animation:slideUp .5s ease both;}
+
+.results-banner{
+  border:2px solid var(--ink);
+  padding:40px 36px;
+  margin-bottom:28px;
+  position:relative;
+  overflow:hidden;
+  background:var(--card);
+}
+.results-banner::after{
+  content:'∑';
+  font-family:'Syne',sans-serif;font-size:180px;font-weight:800;
+  color:rgba(22,18,13,.04);
+  position:absolute;right:-10px;bottom:-30px;
+  pointer-events:none;line-height:1;
+}
+.res-who{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.res-score{
+  font-family:'Syne',sans-serif;font-size:clamp(56px,12vw,96px);
+  font-weight:800;line-height:1;color:var(--ink);
+  display:flex;align-items:flex-end;gap:8px;
+}
+.res-score .pct-small{font-size:clamp(24px,5vw,40px);padding-bottom:8px;color:var(--accent);}
+.res-grade{
+  display:inline-block;
+  font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;
+  letter-spacing:2px;padding:5px 14px;margin-top:16px;
+  text-transform:uppercase;
+}
+.grade-A{background:var(--correct);color:#fff;}
+.grade-B{background:#1a5fa0;color:#fff;}
+.grade-C{background:var(--accent2);color:var(--ink);}
+.grade-F{background:var(--wrong);color:#fff;}
+
+.stats-bar{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  border:1.5px solid var(--border);margin-bottom:28px;overflow:hidden;
+}
+.stat-cell{
+  padding:18px 20px;border-right:1.5px solid var(--border);
+  text-align:center;
+}
+.stat-cell:last-child{border-right:none;}
+.stat-val{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;}
+.stat-lbl{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-top:2px;}
+.sv-g{color:var(--correct);}
+.sv-r{color:var(--wrong);}
+.sv-m{color:var(--muted);}
+
+.review-head{
+  font-family:'Syne',sans-serif;font-size:18px;font-weight:800;
+  letter-spacing:-0.5px;margin-bottom:16px;
+  display:flex;align-items:center;gap:10px;
+}
+.review-head::after{content:'';flex:1;height:1.5px;background:var(--border);}
+
+.ri{
+  border:1.5px solid var(--border);
+  padding:18px 20px;margin-bottom:10px;
+  background:var(--card);
+}
+.ri-q{font-size:13px;color:var(--muted);margin-bottom:8px;font-family:'IBM Plex Mono',monospace;}
+.ri-user{font-size:14px;font-weight:500;display:flex;align-items:center;gap:8px;}
+.ri-user.ok{color:var(--correct);}
+.ri-user.ko{color:var(--wrong);}
+.ri-corr{font-size:13px;color:var(--muted);margin-top:4px;}
+
+.res-actions{display:flex;gap:12px;margin-top:28px;}
+.res-actions .btn-start{flex:1;justify-content:center;}
+.btn-print{
+  border:1.5px solid var(--border);background:transparent;color:var(--ink);
+  padding:14px 24px;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;
+  letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .18s;
+}
+.btn-print:hover{background:var(--ink);color:var(--bg);}
+
+/* ── ANIMATIONS ── */
+@keyframes slideUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:none;}}
+@keyframes blinkanim{0%,100%{opacity:1;}50%{opacity:0;}}
+
+@media(max-width:520px){
+  .meta-strip{flex-wrap:wrap;}
+  .meta-cell{min-width:50%;border-bottom:1.5px solid var(--border);}
+  .hero-title{font-size:42px;}
+  .q-card{padding:24px 20px 20px;}
+  .q-number{font-size:48px;top:12px;right:16px;}
+  .stats-bar{grid-template-columns:1fr 1fr;}
+  .stat-cell:last-child{grid-column:1/-1;border-right:none;border-top:1.5px solid var(--border);}
+  .res-actions{flex-direction:column;}
+}
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="logo">MathTest</div>
+    <div class="subject-tag">GRADE 9 – 12 · MCQ</div>
+  </header>
+
+  <!-- START SCREEN -->
+  <div id="startScreen">
+    <h1 class="hero-title">High<br>School<br><span>Math</span></h1>
+    <p class="hero-sub">Multiple-choice questions covering algebra, geometry, trigonometry, and more. Answer carefully — no negative marking.</p>
+
+    <div class="meta-strip">
+      <div class="meta-cell"><div class="mc-label">Questions</div><div class="mc-val" id="startTotal">—</div></div>
+      <div class="meta-cell"><div class="mc-label">Time Limit</div><div class="mc-val">20 min</div></div>
+      <div class="meta-cell"><div class="mc-label">Format</div><div class="mc-val">MCQ</div></div>
+      <div class="meta-cell"><div class="mc-label">Pass Mark</div><div class="mc-val">60%</div></div>
+    </div>
+
+    <div class="name-field">
+      <label>Student Name</label>
+      <input type="text" id="studentName" placeholder="Enter your full name"/>
+    </div>
+    <button class="btn-start" onclick="startTest()"><span class="arrow">→</span> Begin Test</button>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quizScreen">
+    <div class="quiz-topbar">
+      <div class="q-label">QUESTION <span id="qCur">1</span> / <span id="qTot">10</span></div>
+      <div class="timer-box"><span class="blink"></span><span id="timerTxt">20:00</span></div>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+
+    <div class="q-card">
+      <div class="q-number" id="bigNum">01</div>
+      <div class="q-topic" id="qTopic">Algebra</div>
+      <div class="q-text" id="qText">Loading…</div>
+    </div>
+
+    <div class="options-list" id="optsList"></div>
+    <div class="feedback" id="feedbackEl"></div>
+
+    <div class="quiz-actions">
+      <button class="btn-ghost" id="skipBtn" onclick="skipQ()">Skip →</button>
+      <button class="btn-next" id="nextBtn" onclick="nextQ()">Next Question →</button>
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div id="resultsScreen">
+    <div class="results-banner">
+      <div class="res-who" id="resName">Student</div>
+      <div class="res-score"><span id="resNum">0</span><span class="pct-small">%</span></div>
+      <div><span class="res-grade" id="resGrade">—</span></div>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-cell"><div class="stat-val sv-g" id="resCorrect">0</div><div class="stat-lbl">Correct</div></div>
+      <div class="stat-cell"><div class="stat-val sv-r" id="resWrong">0</div><div class="stat-lbl">Wrong</div></div>
+      <div class="stat-cell"><div class="stat-val sv-m" id="resSkip">0</div><div class="stat-lbl">Skipped</div></div>
+    </div>
+
+    <div class="review-head">Review</div>
+    <div id="reviewList"></div>
+
+    <div class="res-actions">
+      <button class="btn-print" onclick="window.print()">Print</button>
+      <button class="btn-start" onclick="retake()"><span class="arrow">↺</span> Retake Test</button>
+    </div>
+  </div>
+
+</div><!-- .page-wrap -->
+
+<script>
+// ═══════════════════════════════════════════════
+//  QUESTIONS  — edit to add your own!
+// ═══════════════════════════════════════════════
+const questions = [
+  {
+    topic: "Algebra",
+    question: "Solve for x:  2x + 7 = 19",
+    options: ["x = 4", "x = 6", "x = 13", "x = 8"],
+    answer: 1
+  },
+  {
+    topic: "Algebra",
+    question: "Which of the following is the factored form of x² − 9?",
+    options: ["(x − 3)²", "(x + 3)(x − 3)", "(x − 9)(x + 1)", "(x + 9)(x − 9)"],
+    answer: 1
+  },
+  {
+    topic: "Algebra",
+    question: "If f(x) = 3x² − 2x + 1, what is f(2)?",
+    options: ["7", "9", "11", "13"],
+    answer: 2
+  },
+  {
+    topic: "Geometry",
+    question: "What is the area of a circle with radius 7 cm? (Use π ≈ 3.14)",
+    options: ["43.96 cm²", "153.86 cm²", "49 cm²", "21.98 cm²"],
+    answer: 1
+  },
+  {
+    topic: "Geometry",
+    question: "Two angles of a triangle are 45° and 65°. What is the third angle?",
+    options: ["60°", "80°", "70°", "90°"],
+    answer: 2
+  },
+  {
+    topic: "Trigonometry",
+    question: "What is sin 30°?",
+    options: ["√3/2", "1/2", "1/√2", "√3/3"],
+    answer: 1
+  },
+  {
+    topic: "Trigonometry",
+    question: "In a right triangle, if the opposite side = 5 and the hypotenuse = 13, what is sin θ?",
+    options: ["5/12", "12/13", "5/13", "13/5"],
+    answer: 2
+  },
+  {
+    topic: "Statistics",
+    question: "What is the mean of the data set: 4, 8, 6, 5, 7?",
+    options: ["5", "6", "7", "6.5"],
+    answer: 1
+  },
+  {
+    topic: "Linear Equations",
+    question: "Which point lies on the line y = 2x − 3?",
+    options: ["(1, −1)", "(2, 1)", "(3, 4)", "(0, 3)"],
+    answer: 1
+  },
+  {
+    topic: "Exponents",
+    question: "Simplify: (2³)² ÷ 2⁴",
+    options: ["2", "4", "8", "16"],
+    answer: 1
+  },
+  {
+    topic: "Quadratics",
+    question: "Using the quadratic formula, find x for: x² − 5x + 6 = 0",
+    options: ["x = 2 and x = 3", "x = 1 and x = 6", "x = −2 and x = −3", "x = 3 only"],
+    answer: 0
+  },
+  {
+    topic: "Number Theory",
+    question: "What is the LCM of 12 and 18?",
+    options: ["6", "36", "24", "72"],
+    answer: 1
+  }
+];
+// ═══════════════════════════════════════════════
+
+const LETTERS = ['A','B','C','D'];
+let cur = 0, answers = [], timerID, secsLeft = 1200;
+
+document.getElementById('startTotal').textContent = questions.length;
+document.getElementById('qTot').textContent = questions.length;
+
+function startTest(){
+  const name = document.getElementById('studentName').value.trim();
+  if(!name){ alert('Please enter your name.'); return; }
+  answers = new Array(questions.length).fill(null);
+  cur = 0;
+  document.getElementById('startScreen').style.display = 'none';
+  document.getElementById('quizScreen').style.display = 'block';
+  secsLeft = 1200;
+  updateTimer();
+  timerID = setInterval(()=>{ secsLeft--; updateTimer(); if(secsLeft<=0){clearInterval(timerID);finishTest();} },1000);
+  renderQ();
+}
+
+function updateTimer(){
+  const m=String(Math.floor(secsLeft/60)).padStart(2,'0');
+  const s=String(secsLeft%60).padStart(2,'0');
+  document.getElementById('timerTxt').textContent=`${m}:${s}`;
+  const box=document.querySelector('.timer-box');
+  if(secsLeft<120) box.style.background='#c0392b'; else box.style.background='var(--ink)';
+}
+
+function renderQ(){
+  const q=questions[cur];
+  document.getElementById('qCur').textContent=cur+1;
+  document.getElementById('bigNum').textContent=String(cur+1).padStart(2,'0');
+  document.getElementById('progFill').style.width=`${(cur/questions.length)*100}%`;
+  document.getElementById('qTopic').textContent=q.topic.toUpperCase();
+  document.getElementById('qText').textContent=q.question;
+
+  const list=document.getElementById('optsList');
+  list.innerHTML='';
+  q.options.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt';
+    btn.innerHTML=`<span class="opt-letter">${LETTERS[i]}</span>${opt}`;
+    btn.onclick=()=>pick(i);
+    list.appendChild(btn);
+  });
+
+  const fb=document.getElementById('feedbackEl');
+  fb.className='feedback'; fb.textContent='';
+  document.getElementById('nextBtn').style.display='none';
+  document.getElementById('skipBtn').style.display='inline-block';
+}
+
+function pick(idx){
+  const q=questions[cur];
+  answers[cur]=idx;
+  document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  const btns=document.querySelectorAll('.opt');
+  btns[idx].classList.add(idx===q.answer?'correct-ans':'wrong-ans');
+  if(idx!==q.answer) btns[q.answer].classList.add('correct-ans');
+
+  const fb=document.getElementById('feedbackEl');
+  if(idx===q.answer){
+    fb.textContent='✓ Correct!';
+    fb.className='feedback show ok';
+  } else {
+    fb.textContent=`✗ Incorrect. The correct answer is ${LETTERS[q.answer]}: ${q.options[q.answer]}`;
+    fb.className='feedback show ko';
+  }
+  document.getElementById('skipBtn').style.display='none';
+  document.getElementById('nextBtn').style.display='inline-block';
+}
+
+function skipQ(){ answers[cur]=null; nextQ(); }
+function nextQ(){ cur++; cur>=questions.length?finishTest():renderQ(); }
+
+function finishTest(){
+  clearInterval(timerID);
+  document.getElementById('quizScreen').style.display='none';
+  buildResults();
+  document.getElementById('resultsScreen').style.display='block';
+}
+
+function buildResults(){
+  let c=0,w=0,sk=0;
+  const name=document.getElementById('studentName').value.trim();
+  questions.forEach((q,i)=>{
+    const a=answers[i];
+    if(a===null){sk++;}
+    else if(a===q.answer){c++;}
+    else{w++;}
+  });
+  const pct=Math.round((c/questions.length)*100);
+  document.getElementById('resName').textContent=name;
+  document.getElementById('resNum').textContent=pct;
+  document.getElementById('resCorrect').textContent=c;
+  document.getElementById('resWrong').textContent=w;
+  document.getElementById('resSkip').textContent=sk;
+
+  let gl,gc;
+  if(pct>=90){gl='A — Excellent';gc='grade-A';}
+  else if(pct>=75){gl='B — Good';gc='grade-B';}
+  else if(pct>=60){gl='C — Pass';gc='grade-C';}
+  else{gl='F — Try Again';gc='grade-F';}
+  const gb=document.getElementById('resGrade');
+  gb.textContent=gl; gb.className=`res-grade ${gc}`;
+
+  const rl=document.getElementById('reviewList');
+  rl.innerHTML='';
+  questions.forEach((q,i)=>{
+    const a=answers[i];
+    const ok=a!==null&&a===q.answer;
+    const uaTxt=a===null?'Skipped':q.options[a];
+    const div=document.createElement('div');
+    div.className='ri';
+    div.innerHTML=`
+      <div class="ri-q">Q${i+1} · ${q.topic} — ${q.question}</div>
+      <div class="ri-user ${a===null?'':ok?'ok':'ko'}">
+        ${a===null?'—':ok?'✓':'✗'} ${uaTxt}
+      </div>
+      ${!ok&&a!==null?`<div class="ri-corr">Correct: ${LETTERS[q.answer]}: ${q.options[q.answer]}</div>`:''}
+    `;
+    rl.appendChild(div);
+  });
+}
+
+function retake(){
+  document.getElementById('resultsScreen').style.display='none';
+  cur=0; answers=new Array(questions.length).fill(null);
+  secsLeft=1200; updateTimer();
+  clearInterval(timerID);
+  timerID=setInterval(()=>{ secsLeft--; updateTimer(); if(secsLeft<=0){clearInterval(timerID);finishTest();} },1000);
+  document.getElementById('quizScreen').style.display='block';
+  renderQ();
+}
+</script>
+</body>
+</html>
